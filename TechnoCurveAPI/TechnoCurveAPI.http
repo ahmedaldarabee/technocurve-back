@@ -1,0 +1,6 @@
+@TechnoCurveAPI_HostAddress = http://localhost:5089
+
+GET {{TechnoCurveAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

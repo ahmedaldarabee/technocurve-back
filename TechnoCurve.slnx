@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/TechnoCurve.API/">
+    <Project Path="TechnoCurveAPI/TechnoCurveAPI.csproj" />
+  </Folder>
+  <Folder Name="/TechnoCurve.Core/">
+    <Project Path="TechnoCurveCore/TechnoCurveCore.csproj" />
+  </Folder>
+  <Folder Name="/TechnoCurve.Infrastructure/">
+    <Project Path="TechnoCurveInfrastructure/TechnoCurveInfrastructure.csproj" />
+  </Folder>
+</Solution>
