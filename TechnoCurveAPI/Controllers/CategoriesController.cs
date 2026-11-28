@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using TechnoCurveCore.DTOs;
@@ -10,7 +11,7 @@ namespace TechnoCurveAPI.Controllers
     [Route("api/[controller]")]
     [ApiController]
     public class CategoriesController : BaseController{
-        public CategoriesController(IUnitOfWork work,ILogger<CategoriesController> logger) : base(work,logger){}
+        public CategoriesController(IUnitOfWork work,ILogger<CategoriesController> logger, IMapper mapper) : base(work,logger,mapper){}
 
         //[HttpGet("get-all")] it will appear as: https//localhost:7198/api/Categories/get-all
         [HttpGet("GetCategories")]
@@ -20,7 +21,7 @@ namespace TechnoCurveAPI.Controllers
 
                 var category = await Work.CategoryRepository.GetAllAsync();
 
-                if (category is null) 
+                if (category.Count == 0) 
                     return NotFound("there are no category exists");
 
                 _logger.LogInformation($"all category are sent to this address: {IPAddress} successfully");
@@ -67,7 +68,6 @@ namespace TechnoCurveAPI.Controllers
                     Name = category.Name,
                     Description = category.Description
                 };
-
                 await Work.CategoryRepository.AddAsync(newCategory);
 
                 _logger.LogInformation($"category created of this address: {IPAddress} successfully");

@@ -1,3 +1,4 @@
+using TechnoCurveAPI.Mapping;
 using TechnoCurveInfrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,8 +19,11 @@ builder.Services.AddCors(options => {
         .AllowAnyHeader()
         .AllowAnyMethod();
     });
+
 });
 
+builder.Services.AddAutoMapper(config =>
+    config.AddMaps(typeof(ProductMapping).Assembly));
 var app = builder.Build();
 
 

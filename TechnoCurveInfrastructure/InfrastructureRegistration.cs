@@ -2,8 +2,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TechnoCurveCore.Interfaces;
+using TechnoCurveCore.Services;
 using TechnoCurveInfrastructure.Data;
 using TechnoCurveInfrastructure.Repositories;
+using TechnoCurveInfrastructure.Repositories.Services;
 
 namespace TechnoCurveInfrastructure {
     public static class InfrastructureRegistration {
@@ -14,6 +16,7 @@ namespace TechnoCurveInfrastructure {
             //typeof: to define type where if using by product that will define and set product and same idea to another class
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IImageManagementService,ImageManagementService>();
 
             services.AddDbContext<AppDbContext>(options => {
                 options.UseSqlServer(configuration.GetConnectionString("connection"));

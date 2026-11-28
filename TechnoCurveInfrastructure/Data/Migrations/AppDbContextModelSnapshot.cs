@@ -71,6 +71,14 @@ namespace TechnoCurveInfrastructure.Date.Migrations
                     b.HasIndex("productId");
 
                     b.ToTable("photos");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 3,
+                            ImgName = "test-photo",
+                            productId = 1
+                        });
                 });
 
             modelBuilder.Entity("TechnoCurveCore.Entities.Product", b =>

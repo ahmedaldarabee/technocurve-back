@@ -45,7 +45,7 @@ namespace TechnoCurveInfrastructure.Repositories {
 
         public async Task<T> GetByIdAsync(int id) {
             var entity = await _context.Set<T>().FindAsync(id);
-            return entity!;
+            return entity;
         }
 
   
@@ -57,7 +57,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             }
 
             var entity = await query.FirstOrDefaultAsync(que => EF.Property<int>(que, "Id") == id);
-            return entity!;
+            return entity;
         }
 
         public async Task UpdateAsync(T entity){
