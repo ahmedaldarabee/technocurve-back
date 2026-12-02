@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Net;
 using TechnoCurveCore.DTOs;
 using TechnoCurveCore.Entities;
@@ -13,8 +14,8 @@ namespace TechnoCurveAPI.Controllers
     public class CategoriesController : BaseController{
         public CategoriesController(IUnitOfWork work,ILogger<CategoriesController> logger, IMapper mapper) : base(work,logger,mapper){}
 
-        //[HttpGet("get-all")] it will appear as: https//localhost:7198/api/Categories/get-all
         [HttpGet("GetCategories")]
+        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> GetCategories() {
             try {
                 var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
@@ -32,7 +33,6 @@ namespace TechnoCurveAPI.Controllers
             }
         }
 
-        //we needed to implementing ownership policy here to avoid get id of another category
         [HttpGet("GetCategory/{id}")]
         public async Task<IActionResult> GetCategoryById(int id){
             var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
@@ -55,6 +55,7 @@ namespace TechnoCurveAPI.Controllers
         }
 
         [HttpPost("CreateCategory")]
+        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> AddCategory(CategoryDTO category) {
             var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
             try {
@@ -83,6 +84,7 @@ namespace TechnoCurveAPI.Controllers
         }
 
         [HttpPut("UpdateCategory")]
+        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> UpdateCategory(CategoryUpdateDTO category) {
             var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
             try {

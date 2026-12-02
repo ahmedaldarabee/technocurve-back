@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.FileProviders;
+﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using TechnoCurveCore.Services;
-using Microsoft.AspNetCore.Hosting;
 
 namespace TechnoCurveInfrastructure.Repositories.Services {
     public class ImageManagementService : IImageManagementService {
@@ -12,22 +11,19 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
         
         private const long _maxFileSizeBytes = 3 * 1024 * 1024; // 3 MB to each image
 
-        public ImageManagementService(IWebHostEnvironment environment){
+        public ImageManagementService(IWebHostEnvironment environment)
+        {
             var webRoot = environment.WebRootPath;
 
-            if (string.IsNullOrWhiteSpace(webRoot)){
-                webRoot = Path.Combine(environment.ContentRootPath,"wwwroot");
+            if (string.IsNullOrWhiteSpace(webRoot))
+            {
+                webRoot = Path.Combine(environment.ContentRootPath, "wwwroot");
             }
-            this._imagesRoot = Path.Combine(webRoot,"Images");
+            this._imagesRoot = Path.Combine(webRoot, "Images");
             Directory.CreateDirectory(this._imagesRoot);
         }
 
         async Task<List<string>> IImageManagementService.AddImageAsync(IFormFileCollection files, string src){
-
-            if (files == null || files.Count == 0){
-                throw new ArgumentException($"there are no received files!");
-            }
-
             if (string.IsNullOrWhiteSpace(src)){
                 throw new ArgumentException($"Oops, your {src} is empty!");
             }
@@ -50,9 +46,8 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
 
             var savedPaths = new List<string>();
 
-
             foreach (var item in files){
-                if (item.Length > 0 && item != null){
+                if (item != null && item.Length > 0){
                     if (item.Length > _maxFileSizeBytes){
                         throw new InvalidOperationException($"File '{item.FileName}' exceeds the maximum allowed size.");
                     }
@@ -61,7 +56,6 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
                     
                     if (string.IsNullOrWhiteSpace(extension) || !_allowedExtensions.Contains(extension))
                         throw new InvalidOperationException($"File extension '{extension}' is not allowed.");
-
                     
                     var fileName = $"{Guid.NewGuid()}{extension.ToLowerInvariant()}";
 
@@ -73,22 +67,18 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
                     //[imageSource]: It is the relative URL path that we store in the database and display the image in the browser
                     var imageSource = $"/Images/{folderName}/{fileName}";                   
 
-                    try {
-                        using (FileStream streaming = new FileStream(physicalPath, FileMode.Create)){
-                            await item.CopyToAsync(streaming); // that enable file data to be created into our server
-                        }
-                        savedPaths.Add(imageSource);
+                    await using (FileStream streaming = new FileStream(physicalPath, FileMode.Create)){
+                        await item.CopyToAsync(streaming);
                     }
-                    catch (Exception ex) {
-                        throw new Exception($"something went wrong about creating image: {ex.Message}");
-                    } 
+                    savedPaths.Add(imageSource);
                 }
             }
-            return savedPaths;
+            return savedPaths;//paths, essentially when we send multiple image, so for each image that have a path.
         }
 
         void IImageManagementService.DeleteImage(string src){
-            if (string.IsNullOrWhiteSpace(src)) {
+            if (string.IsNullOrWhiteSpace(src))
+            {
                 throw new ArgumentException($"Oops, your {nameof(src)} is empty or have something wrong!");
             }
 
@@ -110,31 +100,33 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
             var normalizedRelative = decodedPath.TrimStart('/', '\\')
                 .Replace('/', Path.DirectorySeparatorChar)
                 .Replace('\\', Path.DirectorySeparatorChar);
-            
+
             var imagesPrefix = "Images" + Path.DirectorySeparatorChar;
             //Path.DirectorySeparatorChar [ it will handle slash don't worry about Images/ or Images\ ]
 
             if (normalizedRelative.StartsWith(imagesPrefix, StringComparison.OrdinalIgnoreCase)){
-                //[imagesPrefix.Length..]
-                //it will remove [ Images ] after we ensure that be exist to avoid duplicate this folder [ Images ] it from our server or storage location when we want to merge it with _imageRoot
-                
-                //[ Example about expected result after normalizedRelative on windows ] Images\products\phone.png
-                //Then we will be as [ products\phone.png ]
-                normalizedRelative = normalizedRelative[imagesPrefix.Length..];
-            }
+            //[imagesPrefix.Length..]
+            //it will remove [ Images ] after we ensure that be exist to avoid duplicate this folder [ Images ] it from our server or storage location when we want to merge it with _imageRoot
 
-            //[ GetFullPath - it will return main | absolute path not relative / shorted ] like:
-            //: C:\Project\wwwroot\Images\Categories\image.jpg
+            //[ Example about expected result after normalizedRelative on windows ] Images\products\phone.png
+            //Then we will be as [ products\phone.png ]
+            normalizedRelative = normalizedRelative[imagesPrefix.Length..];
+        }
 
-            var allowedRoot = Path.GetFullPath(_imagesRoot) + Path.DirectorySeparatorChar;
+        //[ GetFullPath - it will return main | absolute path not relative / shorted ] like:
+        //: C:\Project\wwwroot\Images\Categories\image.jpg
+
+        var allowedRoot = Path.GetFullPath(_imagesRoot) + Path.DirectorySeparatorChar;
             var fullFilePath = Path.GetFullPath(Path.Combine(_imagesRoot, normalizedRelative));
 
             if (!fullFilePath.StartsWith(allowedRoot, StringComparison.OrdinalIgnoreCase))
                 throw new UnauthorizedAccessException("Invalid file path.");
 
-            if (File.Exists(fullFilePath)) {
+            if (File.Exists(fullFilePath))
+            {
                 File.Delete(fullFilePath);
             }
+
         }
     }
 }

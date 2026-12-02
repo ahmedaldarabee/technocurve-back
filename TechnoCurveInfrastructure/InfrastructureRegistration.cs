@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using TechnoCurveCore.Interfaces;
 using TechnoCurveCore.Services;
 using TechnoCurveInfrastructure.Data;
@@ -17,6 +18,7 @@ namespace TechnoCurveInfrastructure {
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IImageManagementService,ImageManagementService>();
+            
 
             services.AddDbContext<AppDbContext>(options => {
                 options.UseSqlServer(configuration.GetConnectionString("connection"));
