@@ -1,3 +1,5 @@
+using Ganss.Xss;
+
 using System.Threading.RateLimiting;
 using TechnoCurveAPI.Mapping;
 using TechnoCurveInfrastructure;
@@ -12,6 +14,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.InfrastructureConfiguration(builder.Configuration);
+builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();//To handle Storage-XSS
 
 builder.Services.AddCors(options =>
 {
@@ -51,6 +54,12 @@ builder.Services.AddRateLimiter(options => {
     });
 });
 
+//Handle DOM XSS Vulnerabilities when we use cookies to save token
+builder.Services.ConfigureApplicationCookie(options => {
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
 
 var app = builder.Build();
 
@@ -70,13 +79,19 @@ app.UseAuthorization();
 
 
 app.Use(async (context, next) => {
-    await next(); // [ Step 1 ] that mean we enable request to be execute needed endpoints
+    //Reflect XSS:
+    //The browser is forced to adhere to the data type being sent(JSON) and not interpret it as HTML.
+    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
 
-    //[ Step 2 ] we will do check if rate limiting happen, if true show needed message just
-    //context be as: HttpContext [ Main Http Request to the server ]
-    if (context.Response.StatusCode == StatusCodes.Status429TooManyRequests){
-        await context.Response.WriteAsync("something went wrong.");
-    }
+    //The content security policy header is a list of [ strict commands ] that the server sends to the users browser, telling it exactly what [ files and code ] are allowed to run on the page, and any code that violates these rules is [ immediately refused ] to run by the browser, even if the hacker succeeds in injecting it.
+
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self';frame-ancestors 'none';"; // [ For Modular Browsers ]
+
+    context.Response.Headers["X-Frame-Options"] = "DENY"; // Avoid show our website as i-frame from another websites [ this way for Legacy Browsers ]
+    //Note: [ Recommended way is to use both in X-Frame and Content-Security as frame-ancestors part ]
+
+    await next(); // that mean we enable request to be execute needed endpoints
 });
 
 app.MapControllers();

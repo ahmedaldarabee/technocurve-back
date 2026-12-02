@@ -1,5 +1,6 @@
 ﻿
 using AutoMapper;
+using Ganss.Xss;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TechnoCurveCore.DTOs;
@@ -7,11 +8,12 @@ using TechnoCurveCore.Interfaces;
 
 namespace TechnoCurveAPI.Controllers {
     public class ProductsController : BaseController {
+        private readonly IHtmlSanitizer _sanitizer;// to handle Stored - XSS
 
-        public ProductsController(
-            IUnitOfWork work,
-            ILogger<ProductsController> logger,
-            IMapper mapper): base(work, logger,mapper){}
+        public ProductsController(IUnitOfWork work,ILogger<ProductsController> logger,IMapper mapper, IHtmlSanitizer sanitizer) 
+            : base(work, logger,mapper, sanitizer){
+            this._sanitizer = sanitizer;
+        }
 
         [HttpGet("GetProducts")]
         [EnableRateLimiting("AuthLimiter")]
@@ -82,6 +84,8 @@ namespace TechnoCurveAPI.Controllers {
 
                 if (addProductDTO.Photos.Any(photo => photo is null || photo.Length == 0))
                     return BadRequest("Photo files cannot be empty.");
+
+                //here, we do _sanitizer.Sanitize(Fields); to clean received data from any script tag content for handling from Storage-XSS
 
                 var isAdded = await Work.ProductRepository.AddAsync(addProductDTO);
 
