@@ -18,6 +18,8 @@ namespace TechnoCurveInfrastructure.Repositories {
             await _context.SaveChangesAsync();
         }
 
+        public async Task<int> CountAsync() => await _context.Set<T>().CountAsync();
+
         public async Task DeleteByIdAsync(int id){
             var entity = await _context.Set<T>().FindAsync(id);
             _context.Set<T>().Remove(entity!);

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using TechnoCurveCore.DTOs;
 using TechnoCurveCore.Entities;
 using TechnoCurveCore.Interfaces;
@@ -123,6 +124,52 @@ namespace TechnoCurveInfrastructure.Repositories {
             }
         }
 
+        public async Task<IEnumerable<ProductDTO>> GetAllAsync(ProductQuery productParams){
+            try{
+                //here, projection way that be better than include ?
+                var query = this._context.products
+                .Include(model => model.Category)
+                .Include(model => model.Photos)
+                .AsNoTracking();
 
+                bool isExist = 
+                this._context.products.Any(pro => pro.CategoryId == productParams.categoryId);
+
+                //Searching
+                if (!string.IsNullOrWhiteSpace(productParams.searchKeyword)){
+
+                    var words = productParams.searchKeyword.Split(" ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+                    query = query.Where(
+                    pro => 
+                           words.All(key => pro.Name.ToLower().Contains(key.ToLower()) ||
+                           pro.Description.ToLower().Contains(key.ToLower())
+                        )
+                    );
+                }
+
+                //filtering by category id
+                if (isExist)
+                    query = query.Where(product=> product.CategoryId == productParams.categoryId);
+                
+                //sorting
+                if (!string.IsNullOrWhiteSpace(productParams.Sort)){
+                    query = productParams.Sort switch {
+                        "PriceAs" => query.OrderBy(product => product.NewPrice),
+                        "PriceDs" => query.OrderByDescending(product => product.NewPrice),
+                        _ => query.OrderBy(product => product.Name),
+                    };
+                }
+             
+                query = query.Skip((productParams.pageSize) * (productParams.pageNumber - 1)).Take(productParams.pageSize);                
+
+                var mappedProduct = this._mapper.Map<List<ProductDTO>>(query);
+                return mappedProduct;
+            }
+            catch (Exception){
+                throw;
+            }
+        }
+        
     }
 }

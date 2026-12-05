@@ -5,6 +5,7 @@ using TechnoCurveCore.Entities;
 namespace TechnoCurveAPI.Mapping {
     public class ProductMapping : Profile {
         public ProductMapping(){
+
             //Product [ Source ], ProductDTO [ Destination ]
             CreateMap<Product, ProductDTO>()
                 .ForMember(

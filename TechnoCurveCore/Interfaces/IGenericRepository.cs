@@ -12,5 +12,7 @@ namespace TechnoCurveCore.Interfaces {
         Task AddAsync(T entity);
         Task UpdateAsync(T entity);
         Task DeleteByIdAsync(int id);
+
+        Task<int> CountAsync();
     }
 }

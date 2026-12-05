@@ -1,45 +1,29 @@
-﻿
-using AutoMapper;
-using Ganss.Xss;
+﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using TechnoCurveAPI.Helper;
 using TechnoCurveCore.DTOs;
 using TechnoCurveCore.Interfaces;
 
 namespace TechnoCurveAPI.Controllers {
     public class ProductsController : BaseController {
-        private readonly IHtmlSanitizer _sanitizer;// to handle Stored - XSS
 
-        public ProductsController(IUnitOfWork work,ILogger<ProductsController> logger,IMapper mapper, IHtmlSanitizer sanitizer) 
-            : base(work, logger,mapper, sanitizer){
-            this._sanitizer = sanitizer;
-        }
+        public ProductsController(IUnitOfWork work,ILogger<ProductsController> logger,IMapper mapper): base(work, logger,mapper){}
 
         [HttpGet("GetProducts")]
-        [EnableRateLimiting("AuthLimiter")]
-        public async Task<IActionResult> GetProducts(){
+        public async Task<IActionResult> GetProducts([FromQuery] ProductQuery productParams) {
             try {
+                var products = await Work.ProductRepository.GetAllAsync(productParams);
+                if (products == null)
+                    return NotFound($"Oops, there are no product found!");
 
-                var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
+                var totalProducts = await Work.ProductRepository.CountAsync();
 
-                var products = await Work.ProductRepository.GetAllAsync(
-                    product => product.Category,
-                    product => product.Photos
-                );
-
-                if (products.Count == 0)
-                    return NotFound("there are no products exists");
-
-                var mappedProducts = _mapper.Map<List<ProductDTO>>(products);
-
-                if (mappedProducts.Count == 0)
-                    return NotFound("there are no products exists");                
-
-                _logger.LogInformation($"all products are sent to this address: {IPAddress} successfully");
-                return Ok(mappedProducts);
+                return Ok(new Pagination<ProductDTO>
+                (products,totalProducts,productParams.pageSize,productParams.pageNumber));
             }
             catch (Exception ex){
-                return BadRequest(ex.Message);
+                return BadRequest($"Failed to sort product. {ex}");
             }
         }
 

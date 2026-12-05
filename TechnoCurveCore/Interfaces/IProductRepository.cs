@@ -8,6 +8,7 @@ namespace TechnoCurveCore.Interfaces {
         public Task<bool> AddAsync(AddProductDTO addProductDTO);
         public Task<bool> UpdateAsync(UpdateProductDTO updateProductDTO);
         public Task<bool> DeleteAsync(Product product);
+        public Task<IEnumerable<ProductDTO>> GetAllAsync(ProductQuery productParams);
 
     }
 }

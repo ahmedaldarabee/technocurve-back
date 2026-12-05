@@ -1,5 +1,3 @@
-using Ganss.Xss;
-
 using System.Threading.RateLimiting;
 using TechnoCurveAPI.Mapping;
 using TechnoCurveInfrastructure;
@@ -14,7 +12,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.InfrastructureConfiguration(builder.Configuration);
-builder.Services.AddSingleton<IHtmlSanitizer, HtmlSanitizer>();//To handle Storage-XSS
 
 builder.Services.AddCors(options =>
 {
