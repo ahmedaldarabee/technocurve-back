@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Http;
+using TechnoCurveCore.Entities;
 
 namespace TechnoCurveCore.DTOs {
     public record ProductDTO {
+        public int Id { get; set; }
         public string Name { get; set; } 
         public string Description { get; set; } 
         public decimal NewPrice { get; set; }
@@ -23,6 +25,11 @@ namespace TechnoCurveCore.DTOs {
         public int Id { get; set; }
     }
 
+    public record ReturnProductDTO{
+        public List<ProductDTO> Products { get; set; }
+        public int TotalCount { get; set; }
+    }
+
     public class ProductQuery {
         public string? Sort { get; set; }
         public int? categoryId { get; set; }
@@ -34,7 +41,6 @@ namespace TechnoCurveCore.DTOs {
             get { return _pageSize; }
             set { _pageSize = value > maxPageSize ? maxPageSize : value; }
         }
-
         public int pageNumber { get; set; }
         public string? searchKeyword { get; set; }
     }

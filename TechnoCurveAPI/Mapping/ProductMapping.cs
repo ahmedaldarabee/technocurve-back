@@ -21,7 +21,6 @@ namespace TechnoCurveAPI.Mapping {
 
             CreateMap<UpdateProductDTO, Product>()
             .ForMember(product => product.Photos, options => options.Ignore()).ReverseMap();
-
         }
     }
 }

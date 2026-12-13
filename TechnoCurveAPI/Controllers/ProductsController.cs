@@ -17,10 +17,8 @@ namespace TechnoCurveAPI.Controllers {
                 if (products == null)
                     return NotFound($"Oops, there are no product found!");
 
-                var totalProducts = await Work.ProductRepository.CountAsync();
-
                 return Ok(new Pagination<ProductDTO>
-                (products,totalProducts,productParams.pageSize,productParams.pageNumber));
+                (products.Products, products.TotalCount, productParams.pageSize,productParams.pageNumber));
             }
             catch (Exception ex){
                 return BadRequest($"Failed to sort product. {ex}");

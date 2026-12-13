@@ -55,7 +55,6 @@ namespace TechnoCurveAPI.Controllers
         }
 
         [HttpPost("CreateCategory")]
-        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> AddCategory(CategoryDTO category) {
             var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
             try {

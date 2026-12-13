@@ -124,7 +124,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             }
         }
 
-        public async Task<IEnumerable<ProductDTO>> GetAllAsync(ProductQuery productParams){
+        public async Task<ReturnProductDTO> GetAllAsync(ProductQuery productParams){
             try{
                 //here, projection way that be better than include ?
                 var query = this._context.products
@@ -160,11 +160,15 @@ namespace TechnoCurveInfrastructure.Repositories {
                         _ => query.OrderBy(product => product.Name),
                     };
                 }
-             
-                query = query.Skip((productParams.pageSize) * (productParams.pageNumber - 1)).Take(productParams.pageSize);                
 
-                var mappedProduct = this._mapper.Map<List<ProductDTO>>(query);
-                return mappedProduct;
+                ReturnProductDTO returnedProductDTO = new ReturnProductDTO();
+
+                returnedProductDTO.TotalCount = query.Count();
+
+                query = query.Skip((productParams.pageSize) * (productParams.pageNumber - 1)).Take(productParams.pageSize);
+
+                returnedProductDTO.Products = this._mapper.Map<List<ProductDTO>>(query);
+                return returnedProductDTO;
             }
             catch (Exception){
                 throw;

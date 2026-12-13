@@ -1,3 +1,4 @@
+using StackExchange.Redis;
 using System.Threading.RateLimiting;
 using TechnoCurveAPI.Mapping;
 using TechnoCurveInfrastructure;
@@ -13,12 +14,10 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.InfrastructureConfiguration(builder.Configuration);
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("TechnoCurveCORS", policy =>
-    {
+builder.Services.AddCors(options => {
+    options.AddPolicy("TechnoCurveCORS", policy => {
         policy
-        .WithOrigins("http://localhost:5089", "https://localhost:7198")
+        .WithOrigins("http://localhost:5089", "https://localhost:7198", "http://localhost:4200")
         .AllowAnyHeader()
         .AllowAnyMethod();
     });
@@ -58,6 +57,15 @@ builder.Services.ConfigureApplicationCookie(options => {
     options.Cookie.SameSite = SameSiteMode.Lax;
 });
 
+//Redis Connection
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp => {
+    var connectionString = builder.Configuration.GetConnectionString("redis");
+    var config = ConfigurationOptions.Parse(connectionString!);
+    return ConnectionMultiplexer.Connect(config);
+});
+
+builder.Services.AddLogging();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline. 
@@ -65,11 +73,12 @@ if (app.Environment.IsDevelopment()) {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseCors("TechnoCurveCORS");
-app.UseRateLimiter();
+//app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
