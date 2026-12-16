@@ -1,14 +1,17 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using TechnoCurveCore.Entities;
 
 namespace TechnoCurveInfrastructure.Data {
-    public class AppDbContext : DbContext {
+    public class AppDbContext : IdentityDbContext<AppUser> {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {}
 
-        public virtual DbSet<Category> categories { get; set; }
+        public virtual DbSet<Category> categories { get; set; }//correct syntax: Categories, and same idea to another parts
         public virtual DbSet<Product> products { get; set; }
         public virtual DbSet<Photo> photos { get; set; }
+        public virtual DbSet<Address> Addresses { get; set; }
+
 
         //add data constrains [ validation side ] - fluent api
         protected override void OnModelCreating(ModelBuilder modelBuilder){

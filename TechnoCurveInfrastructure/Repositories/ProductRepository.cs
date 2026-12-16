@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using TechnoCurveCore.DTOs;
 using TechnoCurveCore.Entities;
 using TechnoCurveCore.Interfaces;

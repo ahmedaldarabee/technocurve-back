@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using TechnoCurveCore.Entities;
@@ -13,7 +14,10 @@ namespace TechnoCurveInfrastructure.Repositories {
         private readonly IMapper _mapper;
         private readonly IImageManagementService _imageService;
         private readonly IConnectionMultiplexer _redis;
+        private readonly UserManager<AppUser> _userManager;
 
+
+        //Entities part:
         public ICategoryRepository CategoryRepository { get; }
 
         public IProductRepository ProductRepository { get; }
@@ -22,17 +26,21 @@ namespace TechnoCurveInfrastructure.Repositories {
 
         public ICustomerBasketRepository CustomerBasket { get; }
 
-        public UnitOfWork(AppDbContext context, IMapper mapper, IImageManagementService imageService, IConnectionMultiplexer redis)
-        {
+        public IAuth Auth {get;}
+
+        public UnitOfWork(AppDbContext context, IMapper mapper, IImageManagementService imageService, IConnectionMultiplexer redis,UserManager<AppUser> userManager){
+
             this._redis = redis;
             this._context = context;
             this._mapper = mapper;
             this._imageService = imageService;
+            this._userManager = userManager;
 
             CategoryRepository = new CategoryRepository(_context);
             ProductRepository  = new ProductRepository(_context, _mapper,_imageService );
             PhotoRepository    = new PhotoRepository(_context);
             CustomerBasket = new CustomerBasketRepository(_redis);
+            Auth = new AuthRepository(_userManager);
         }
     }
 }

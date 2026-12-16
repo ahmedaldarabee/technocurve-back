@@ -1,4 +1,5 @@
-﻿using TechnoCurveInfrastructure;
+﻿using TechnoCurveCore.Entities;
+using TechnoCurveInfrastructure;
 
 namespace TechnoCurveCore.Interfaces {
     public interface IUnitOfWork {
@@ -6,6 +7,7 @@ namespace TechnoCurveCore.Interfaces {
         public IProductRepository ProductRepository { get; }
         public IPhotoRepository PhotoRepository { get; }
         public ICustomerBasketRepository CustomerBasket { get; }
+        public IAuth Auth { get; }
 
     }
 }
