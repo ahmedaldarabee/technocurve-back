@@ -1,5 +1,4 @@
-﻿using TechnoCurveCore.Entities;
-using TechnoCurveInfrastructure;
+﻿using TechnoCurveInfrastructure;
 
 namespace TechnoCurveCore.Interfaces {
     public interface IUnitOfWork {

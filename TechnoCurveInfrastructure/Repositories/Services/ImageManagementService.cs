@@ -23,7 +23,7 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
             Directory.CreateDirectory(this._imagesRoot);
         }
 
-        async Task<List<string>> IImageManagementService.AddImageAsync(IFormFileCollection files, string src){
+        async Task<List<string>> IImageManagementService.AddImage(IFormFileCollection files, string src){
             if (string.IsNullOrWhiteSpace(src)){
                 throw new ArgumentException($"Oops, your {src} is empty!");
             }

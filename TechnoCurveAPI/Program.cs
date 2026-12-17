@@ -1,8 +1,15 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using Org.BouncyCastle.Utilities.Collections;
 using StackExchange.Redis;
+using System.Text;
 using System.Threading.RateLimiting;
 using TechnoCurveAPI.Mapping;
+using TechnoCurveCore.Entities;
 using TechnoCurveInfrastructure;
-
+using TechnoCurveInfrastructure.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -64,7 +71,65 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp => {
     return ConnectionMultiplexer.Connect(config);
 });
 
+//enable ASP.NET Core Identity and linked with our database.
+//AppUser, IdentityRole [ identity configurations ]: to enable user info and role handling.
+//AddEntityFrameworkStores: store info in our database.
+builder.Services.AddIdentity<AppUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
+
 builder.Services.AddLogging();
+
+//How do you identify the user, and what do you do when they aren't logged in?
+//Authentication: Who are you?
+//Challenge: If you don’t have a card identity, they’ll tell you: entry is not allowed.
+//Scheme: Verification method name: JWT or Cookies , ...
+builder.Services.AddAuthentication(options =>{
+        //this part to check about coming user identity if have token or not !
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        //return 401 if user unauthorized if endpoint that be as [Authorize] By JWT !
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        
+        //A fallback for any case for which no specific scheme has been defined.
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+})
+    //another way for user check, where when user try to use our system without do login, we will return 401 rather than do redirection to specific page [ Angular Culture Requirement ]
+    .AddCookie(options => {
+        options.Cookie.Name = "token";
+        options.Events.OnRedirectToLogin = context =>{
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        };
+    })
+     //here, to check if received token matched with our token generation to that be changed!
+    .AddJwtBearer(options => {
+        // that be enable JWTBearer handing by http in development env, but in production must be true!
+        options.RequireHttpsMetadata = false;
+        //The token is stored within the session, allowing you to retrieve it later in your code whenever you need it.
+        options.SaveToken = true;
+        //The rules we use to check the token
+        options.TokenValidationParameters = new TokenValidationParameters {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Token:SecretKey"]!)),
+
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Token:Issuer"],
+
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Token:Audience"],
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+        //in default way, token exist in header as Authorization: Bearer eyJhbGciOi... and JWT it will do searching about token in header, but by next part, we define token location where be exist in cookies!
+        options.Events = new JwtBearerEvents() {
+            OnMessageReceived = context => {
+                context.Token = context.Request.Cookies["token"];
+                return Task.CompletedTask;
+            }
+        };
+    });
+
 
 var app = builder.Build();
 

@@ -26,7 +26,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             }
         }
 
-        public async Task<CustomerBasket> GetCustomerBasketAsync(string id){
+        public async Task<CustomerBasket> GetCustomerBasket(string id){
             try {
                 var result = await this._redis.StringGetAsync(id);
                 
@@ -41,13 +41,13 @@ namespace TechnoCurveInfrastructure.Repositories {
         }
 
         // we use it for both operations [ Add and Update ]
-       public async Task<CustomerBasket> UpdateCustomerBasketAsync(CustomerBasket basket){
+       public async Task<CustomerBasket> UpdateCustomerBasket(CustomerBasket basket){
             try {
                 var result = await 
                 this._redis.StringSetAsync(basket.Id, JsonSerializer.Serialize(basket), TimeSpan.FromDays(3));
 
                 if (result){
-                    return await GetCustomerBasketAsync(basket.Id);
+                    return await GetCustomerBasket(basket.Id);
                 }
 
                 return null;

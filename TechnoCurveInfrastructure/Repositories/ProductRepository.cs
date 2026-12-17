@@ -18,7 +18,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             this._imgService = imgService;
         }
  
-        public async Task<bool> AddAsync(AddProductDTO productDTO){
+        public async Task<bool> Add(AddProductDTO productDTO){
             try {
                 bool addResult = false;
                 if (productDTO == null) throw new ArgumentException("No images were saved.");
@@ -30,7 +30,7 @@ namespace TechnoCurveInfrastructure.Repositories {
                 await this._context.products.AddAsync(mappedProduct);
                 await this._context.SaveChangesAsync();
 
-                var imgPaths = await this._imgService.AddImageAsync(productDTO.Photos, productDTO.Name);
+                var imgPaths = await this._imgService.AddImage(productDTO.Photos, productDTO.Name);
                 if (imgPaths == null || imgPaths.Count == 0)
                     throw new InvalidOperationException("No images were saved.");
 
@@ -49,7 +49,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             }
         }
 
-        public async Task<bool> DeleteAsync(Product product){
+        public async Task<bool> Delete(Product product){
             try {
                 var isDeleted = false;
 
@@ -78,7 +78,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             }
         }
 
-        public async Task<bool> UpdateAsync(UpdateProductDTO productDTO){
+        public async Task<bool> Update(UpdateProductDTO productDTO){
             try {
                 var updateResult = false;
                 if (productDTO == null) throw new ArgumentException("Oops, product can not be null!");
@@ -103,7 +103,7 @@ namespace TechnoCurveInfrastructure.Repositories {
                         this._context.photos.RemoveRange(photos);
                     }
 
-                   var paths = await this._imgService.AddImageAsync(productDTO.Photos,productDTO.Name);
+                   var paths = await this._imgService.AddImage(productDTO.Photos,productDTO.Name);
 
                     var images = paths.Select(path => new Photo {
                         ImgName = path,
@@ -123,7 +123,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             }
         }
 
-        public async Task<ReturnProductDTO> GetAllAsync(ProductQuery productParams){
+        public async Task<ReturnProductDTO> GetAll(ProductQuery productParams){
             try{
                 //here, projection way that be better than include ?
                 var query = this._context.products

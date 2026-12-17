@@ -13,7 +13,7 @@ namespace TechnoCurveAPI.Controllers {
         [HttpGet("GetProducts")]
         public async Task<IActionResult> GetProducts([FromQuery] ProductQuery productParams) {
             try {
-                var products = await Work.ProductRepository.GetAllAsync(productParams);
+                var products = await Work.ProductRepository.GetAll(productParams);
                 if (products == null)
                     return NotFound($"Oops, there are no product found!");
 
@@ -35,7 +35,7 @@ namespace TechnoCurveAPI.Controllers {
 
                 var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
 
-                var products = await Work.ProductRepository.GetByIdAsync(id,
+                var products = await Work.ProductRepository.GetById(id,
                     product => product.Category,
                     product => product.Photos
                 );
@@ -69,7 +69,7 @@ namespace TechnoCurveAPI.Controllers {
 
                 //here, we do _sanitizer.Sanitize(Fields); to clean received data from any script tag content for handling from Storage-XSS
 
-                var isAdded = await Work.ProductRepository.AddAsync(addProductDTO);
+                var isAdded = await Work.ProductRepository.Add(addProductDTO);
 
                 if (!isAdded)
                     return BadRequest($"Oops, something went wrong about adding new product");                
@@ -94,7 +94,7 @@ namespace TechnoCurveAPI.Controllers {
                 if (updateProductDTO.Photos.Any(photo => photo is null || photo.Length == 0))
                     return BadRequest("Photo files cannot be empty.");               
 
-                var isUpdated = await Work.ProductRepository.UpdateAsync(updateProductDTO);
+                var isUpdated = await Work.ProductRepository.Update(updateProductDTO);
 
                 if (!isUpdated)
                     return BadRequest($"Oops, something went wrong about updated new product");
@@ -113,12 +113,12 @@ namespace TechnoCurveAPI.Controllers {
 
                 if (Id <= 0) return BadRequest($"Oops, your sender id {Id} must be grater than 0!");
 
-                var product = await Work.ProductRepository.GetByIdAsync(Id,
+                var product = await Work.ProductRepository.GetById(Id,
                     photo => photo.Photos,category=> category.Category);
 
                 if (product == null) return NotFound($"Oops, there is no product found with this Id: {Id} !");
 
-                var isDeleted = await Work.ProductRepository.DeleteAsync(product);
+                var isDeleted = await Work.ProductRepository.Delete(product);
 
                 if(!isDeleted) return NotFound($"Oops, something went wrong about delete product!");
 

@@ -16,7 +16,7 @@ namespace TechnoCurveAPI.Controllers {
                 if (string.IsNullOrWhiteSpace(id)) 
                     return BadRequest("Oops, your id is not corrected!");
 
-                var basket = await this.Work.CustomerBasket.GetCustomerBasketAsync(id);
+                var basket = await this.Work.CustomerBasket.GetCustomerBasket(id);
 
                 if (basket == null) 
                     return Ok(new CustomerBasket());
@@ -62,7 +62,7 @@ namespace TechnoCurveAPI.Controllers {
                 if (basket.basketItems.Count() <= 0)
                     return BadRequest("Oops, can not add an empty basket");
 
-                var result = await this.Work.CustomerBasket.UpdateCustomerBasketAsync(basket);
+                var result = await this.Work.CustomerBasket.UpdateCustomerBasket(basket);
 
                 if(result == null){
                     return BadRequest("Oops, something went wrong about add customer basket!");

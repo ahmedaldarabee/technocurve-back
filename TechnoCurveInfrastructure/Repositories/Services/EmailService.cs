@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using MimeKit;
 
 using TechnoCurveCore.DTOs;
@@ -8,9 +9,11 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
     public class EmailService : IEmailService {
 
         private readonly IConfiguration _config;
+        private readonly ILogger<EmailService> _logger;
 
-        public EmailService(IConfiguration config){
-            _config = config;
+        public EmailService(IConfiguration config, ILogger<EmailService> logger){
+            this._config = config;
+            this._logger = logger;
         }
 
         //send email by using Simple Mail Transfer Protocol 
@@ -39,7 +42,7 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
                     await smtp.AuthenticateAsync(Username, Password);
                 }
                 catch (Exception ex){
-                    throw new Exception(ex.Message);
+                    this._logger.LogError($"Email Service Error: {ex.Message}");
                 }
                 finally{
                     await smtp.DisconnectAsync(true);

@@ -2,7 +2,7 @@
 
 namespace TechnoCurveCore.Services {
     public interface IImageManagementService {
-        public Task<List<string>> AddImageAsync(IFormFileCollection files, string nameOFFolder);
+        public Task<List<string>> AddImage(IFormFileCollection files, string nameOFFolder);
         public void DeleteImage(string src);
     }
 }

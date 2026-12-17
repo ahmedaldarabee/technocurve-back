@@ -1,86 +1,157 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using System.Security.Cryptography;
-using Isopoh.Cryptography.Argon2;
-using System.Text;
+using Microsoft.Extensions.Logging;
 using TechnoCurveCore.DTOs;
 using TechnoCurveCore.Entities;
+using TechnoCurveCore.Interfaces;
+using TechnoCurveCore.Services;
+using TechnoCurveCore.Sharing;
 
 namespace TechnoCurveInfrastructure.Repositories {
     public class AuthRepository: IAuth {
         private readonly UserManager<AppUser> _userManager;
-        public AuthRepository(UserManager<AppUser> userManager){
+        private readonly SignInManager<AppUser> _signInManager;
+        private readonly IEmailService _emailService;
+        private readonly IGenerateToken _token;
+
+        public AuthRepository(UserManager<AppUser> userManager,IEmailService emailService,SignInManager<AppUser> signInManager,IGenerateToken token){
+
             this._userManager = userManager;
+            this._signInManager = signInManager;
+            this._emailService = emailService;
+            this._token = token;
         }
 
-        public async Task<string> Register(RegisterDTO register){
+        public async Task<string> Login(LoginDto login){
+            var user = await this._userManager.FindByEmailAsync(login.Email);
 
-            if (register is null) return null;
-            if (string.IsNullOrWhiteSpace(register.Password)) return null;
+            if (user == null){
+                return null;
+            }
+
+            if (!user.EmailConfirmed){
+                var verificationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);
+
+                var send = new SendEmailDTO(){
+                    email = user.Email!,
+                    code = verificationCode,
+                    component = "active",
+                    message = $"Hello {user.UserName}, Please click to verify your email!",
+                    subject = "Email Verification"
+                };
+
+                await SendEmailHandler(send);
+
+                return null;
+            }
+
+            //here, it will check if entered password as a comparing with hashed password in db if be corrected or not !
+            var loginResult = await this._signInManager.CheckPasswordSignInAsync(user, login.Password, true);
+
+            if (!loginResult.Succeeded){
+                return null;
+            }
+
+            var JWTToken = this._token.GetAndCreateToken(user);
+            return JWTToken;
+        }
+        public async Task<bool> Register(RegisterDTO register){
 
             var isUserExist = await this._userManager.FindByEmailAsync(register.Email);
 
-            if (isUserExist is not null)
-                return "Oops, this user already exist!";
+            if (isUserExist != null) //that mean sending user is exist!
+                return false;
 
+            //why here that return null?
             AppUser user = new(){
                 Email = register.Email,
-                UserName = register.UserName
+                UserName = register.UserName,
+                DisplayName = register.DisplayName
+            };
+            //also here that return null?
+            var createdUser = await this._userManager.CreateAsync(user, register.Password);
+
+            if (!createdUser.Succeeded){
+                
+                return false;
+            }
+
+            var verificationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);
+
+            var send = new SendEmailDTO(){
+                email = user.Email,
+                code = verificationCode,
+                component = "active",
+                message = $"Hello {user.UserName}, Please click to verify your email!",
+                subject = "Email Verification"
+            };
+            
+            await SendEmailHandler(send);
+            return true;
+        }
+        public async Task SendEmailHandler(SendEmailDTO send){
+            var emailContent = EmailBody.SendEmail(send.email, send.code, send.component, send.message);//Handling HTML Email Format
+            var email = new EmailDTO("ahmednayelmohamedaldarabe78@gmail.com", send.email,send.subject, emailContent);
+
+            await this._emailService.SendEmail(email);
+        }
+        public async Task<bool> SendResetPasswordEmail(string email){
+            var user = await this._userManager.FindByEmailAsync(email!);
+
+            if (user is null) 
+                return false;
+
+            var verificationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);
+
+            var send = new SendEmailDTO(){
+                email = user.Email!,
+                code = verificationCode,
+                component = "active",
+                message = $"Hello {user.UserName}, click here to reset your password",
+                subject = "Reset Password"
             };
 
-            var hashedPassword = PasswordHashing(register.Password);
-
-            var createdUser = await this._userManager.CreateAsync(user, hashedPassword);
-
-            if (!createdUser.Succeeded) 
-                return "Oops, something went wrong about creating user!";
-
-            return "created user successfully";
+            await SendEmailHandler(send);
+            return true;
         }
+        public async Task<string> ResetPassword(ResetPasswordDto reset) {
 
-        private static string PasswordHashing(string password){
-            byte[] salt = new byte[16]; // 16 * 8 = 128 bit
-            RandomNumberGenerator.Fill(salt);
-            string hashedPassword = DoArgonHashing(password, salt);
-            return hashedPassword;
+            var user = await this._userManager.FindByEmailAsync(reset.Email);
+
+            if (user is null) return null;
+
+            var resetResult = await this._userManager.ResetPasswordAsync(user, reset.Token, reset.Password);
+
+            if (!resetResult.Succeeded){
+                return "Oops, something went wrong about reset your password, please try again latter!";
+            }
+
+            return "password reset successfully!";
+
         }
-        public static string DoArgonHashing(string password, byte[] salt)
-        {
-            try
-            {
-                var config = new Argon2Config {
-                    //HybridAddressing: is the best and most common way for better memory consuming
-                    Type = Argon2Type.HybridAddressing,
+        public async Task<bool> ActivateAccount(ActiveAccountDto account){
 
-                    //[ Nineteen ] stable argon algorithm version
-                    Version = Argon2Version.Nineteen,
+            var user = await this._userManager.FindByEmailAsync(account.Email!);
+            if (user is null)
+                return false;
 
-                    //iteration time of mixing password with exist salt to generate strong hashed result and difficulty suggest it 
-                    TimeCost = 4,
+            //if email that be confirmed so it will be activated!
+            var active = await this._userManager.ConfirmEmailAsync(user,account.Email);
 
-                    //[ Strong Section ] memory size consuming to create hashed password, where here it will take 128 megabytes
-                    MemoryCost = 128 * 1024,
+            if (!active.Succeeded) 
+                return false;
 
-                    //Parallelism Part both : [ Lanes and Threads ]
-                    //Note: Must have same value 2 - 2 or 1 - 1 [ Recommended way ] for both Lanes and Threads and not difference!
-                    //Lanes: as size or lines within the RAM
-                    //Threads [ Executer ]: as number of threads that used by using CPU
-                    Lanes = 1,
-                    Threads = 1,
+            var verificationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);
 
-                    // here main password as bytes and main salt
-                    Password = Encoding.UTF8.GetBytes(password),
-                    Salt = salt,
-
-                    HashLength = 32 // 256-bit hash output
-                };
-                string HashedPassword = Argon2.Hash(config);
-                return HashedPassword;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                throw;
-            }
+            var send = new SendEmailDTO(){
+                email = user.Email!,
+                code = verificationCode,
+                component = "active",
+                message = $"Hello {user.UserName}, click here to activate your account!",
+                subject = "Account Activation"
+            };
+            
+            await SendEmailHandler(send);
+            return true;
         }
     }
 }

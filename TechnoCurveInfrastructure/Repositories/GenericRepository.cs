@@ -13,28 +13,28 @@ namespace TechnoCurveInfrastructure.Repositories {
             _context = appDbContext;
         }
 
-        public async Task AddAsync(T entity){
+        public async Task Add(T entity){
             await _context.Set<T>().AddAsync(entity!);
             await _context.SaveChangesAsync();
         }
 
-        public async Task<int> CountAsync() => await _context.Set<T>().CountAsync();
+        public async Task<int> Count() => await _context.Set<T>().CountAsync();
 
-        public async Task DeleteByIdAsync(int id){
+        public async Task DeleteById(int id){
             var entity = await _context.Set<T>().FindAsync(id);
             _context.Set<T>().Remove(entity!);
             await _context.SaveChangesAsync();
         }
 
         //[ AsNoTracking ]: Lighter in memory and faster in querying when we don't need to track changes
-        public async Task<IReadOnlyList<T>> GetAllAsync() => 
+        public async Task<IReadOnlyList<T>> GetAll() => 
             await _context.Set<T>().AsNoTracking().ToListAsync();
 
         //[] that mean: get all tables that have relation with T table, ex:
         //if category have a relation with product and photo and ... tables, get all of these tables.
 
         //Expression like : GetAllAsync(c => c.Products);
-        public async Task<IReadOnlyList<T>> GetAllAsync(params Expression<Func<T, object>>[] includes){
+        public async Task<IReadOnlyList<T>> GetAll(params Expression<Func<T, object>>[] includes){
 
             var query = _context.Set<T>().AsNoTracking().AsQueryable();
             
@@ -45,13 +45,13 @@ namespace TechnoCurveInfrastructure.Repositories {
             return await query.ToListAsync();
         }
 
-        public async Task<T> GetByIdAsync(int id) {
+        public async Task<T> GetById(int id) {
             var entity = await _context.Set<T>().FindAsync(id);
             return entity;
         }
 
   
-        public async Task<T> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes){
+        public async Task<T> GetById(int id, params Expression<Func<T, object>>[] includes){
             var query = _context.Set<T>().AsQueryable();
 
             foreach (var item in includes){
@@ -62,7 +62,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             return entity;
         }
 
-        public async Task UpdateAsync(T entity){
+        public async Task Update(T entity){
             _context.Entry(entity).State = EntityState.Modified;
             await _context.SaveChangesAsync();
         }

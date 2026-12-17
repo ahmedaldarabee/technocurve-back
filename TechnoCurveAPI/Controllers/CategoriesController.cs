@@ -20,7 +20,7 @@ namespace TechnoCurveAPI.Controllers
             try {
                 var IPAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UnKnown";
 
-                var category = await Work.CategoryRepository.GetAllAsync();
+                var category = await Work.CategoryRepository.GetAll();
 
                 if (category.Count == 0) 
                     return NotFound("there are no category exists");
@@ -40,7 +40,7 @@ namespace TechnoCurveAPI.Controllers
 
                 if (id <= 0) return BadRequest($"Oops, your id: {id} must be grater than 0. ");
 
-                var category = await Work.CategoryRepository.GetByIdAsync(id);
+                var category = await Work.CategoryRepository.GetById(id);
 
                 if (category is null)
                     return NotFound("there are no category exists");
@@ -68,7 +68,7 @@ namespace TechnoCurveAPI.Controllers
                     Name = category.Name,
                     Description = category.Description
                 };
-                await Work.CategoryRepository.AddAsync(newCategory);
+                await Work.CategoryRepository.Add(newCategory);
 
                 _logger.LogInformation($"category created of this address: {IPAddress} successfully");
                 return Ok(new {
@@ -92,7 +92,7 @@ namespace TechnoCurveAPI.Controllers
                     return BadRequest("Oops, data that you send it not corrected.");
                 }
 
-                var isExist = await Work.CategoryRepository.GetByIdAsync(category.Id);
+                var isExist = await Work.CategoryRepository.GetById(category.Id);
 
                 if (isExist == null){
                     return NotFound($"Oops, category with id {category.Id} does not exist!");
@@ -101,7 +101,7 @@ namespace TechnoCurveAPI.Controllers
                 isExist.Name = category.Name;
                 isExist.Description = category.Description;
 
-                await Work.CategoryRepository.UpdateAsync(isExist);
+                await Work.CategoryRepository.Update(isExist);
 
                 _logger.LogInformation($"category updated of this address: {IPAddress} successfully");
                 return Ok(new { 
@@ -124,13 +124,13 @@ namespace TechnoCurveAPI.Controllers
                     return BadRequest($"Oops, your id: {Id} must be grater than 0. ");
                 }
 
-                var category = await Work.CategoryRepository.GetByIdAsync(Id);
+                var category = await Work.CategoryRepository.GetById(Id);
 
                 if (category == null) {
                     return BadRequest($"Oops, category with id {Id} does not exist!");
                 }
 
-                await Work.CategoryRepository.DeleteByIdAsync(Id);
+                await Work.CategoryRepository.DeleteById(Id);
 
                 _logger.LogInformation($"category deleted by this address: {IPAddress} successfully");
                 return Ok(new {
