@@ -2,13 +2,11 @@
 
 namespace TechnoCurveCore.DTOs {
     public class EmailDTO {
-        public string From { get; set; }
         public string To { get; set; }
         public string Subject { get; set; }
         public string Content { get; set; }
 
-        public EmailDTO(string from, string to, string subject, string content){
-            From = from;
+        public EmailDTO(string to, string subject, string content){
             To = to;
             Subject = subject;
             Content = content;

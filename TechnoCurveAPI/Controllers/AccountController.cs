@@ -51,11 +51,10 @@ namespace TechnoCurveAPI.Controllers {
                 var Token = await this.Work.Auth.Login(login);
 
                 if (Token == null)
-                    return BadRequest("Oops, something went wrong about logged in.");
+                    return BadRequest("Oops, try to check your email to verify it.");
 
-                //Why this part?
-                Response.Cookies.Append("token", Token, new CookieOptions {
-                    //what mean next properties?
+                //to store JWT Token into cookies by default
+                Response.Cookies.Append("token", Token, new CookieOptions{
                     Secure = true,
                     HttpOnly = true,
                     Domain = "localhost",
@@ -64,12 +63,11 @@ namespace TechnoCurveAPI.Controllers {
                     SameSite = SameSiteMode.Strict
                 });
 
-                return Ok(Token);
+                return Ok(new { token = Token });
             }
-            catch (Exception ex)
-            {
+            catch (Exception ex){
                 this._logger.LogError($"Logged In Operations Wrong {ex.Message}");
-                throw new Exception(ex.Message);
+                throw;
             }
         }
 

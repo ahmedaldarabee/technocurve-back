@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using MailKit;
+using MailKit.Security;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MimeKit;
 
@@ -18,13 +20,10 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
 
         //send email by using Simple Mail Transfer Protocol 
         public async Task SendEmail(EmailDTO emailDto){
-            MimeMessage message = new();
 
+            //message Preparation.
             var From = this._config["EmailService:From"]!;
-            var To = this._config["EmailService:To"]!;
-            int Port = int.Parse(this._config["EmailService:Port"]!);
-            var Host = this._config["EmailService:Smtp"]!;
-
+            MimeMessage message = new MimeMessage();
             message.From.Add(new MailboxAddress("TechnoCurve",From!));
             message.To.Add(new MailboxAddress(emailDto.To, emailDto.To));
             
@@ -33,20 +32,27 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
                 Text = emailDto.Content
             };
 
+            //Connection Preparation.
             using (var smtp = new MailKit.Net.Smtp.SmtpClient()){
                 try{
                     var Username = this._config["EmailService:Username"]!;
                     var Password = this._config["EmailService:Password"]!;
+                    var Host = this._config["EmailService:Smtp"]!;
+                    int Port = int.Parse(this._config["EmailService:Port"]!);
 
-                    await smtp.ConnectAsync(Host, Port,true);
+                    var socketOptions = Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
+                    await smtp.ConnectAsync(Host, Port, socketOptions);
                     await smtp.AuthenticateAsync(Username, Password);
+                    await smtp.SendAsync(message);
                 }
                 catch (Exception ex){
                     this._logger.LogError($"Email Service Error: {ex.Message}");
+                    throw;
                 }
                 finally{
-                    await smtp.DisconnectAsync(true);
-                    await smtp.DisposeAsync();
+                    if (smtp.IsConnected)
+                        await smtp.DisconnectAsync(true);
+                    smtp.Dispose();//clean-up / release internal objects or (sockets, streams) that be unnecessary from memory
                 }
             }
         }

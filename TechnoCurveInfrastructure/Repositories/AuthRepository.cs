@@ -30,7 +30,8 @@ namespace TechnoCurveInfrastructure.Repositories {
 
             if (!user.EmailConfirmed){
                 var verificationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);
-
+                
+                //this part is true about preparing data !
                 var send = new SendEmailDTO(){
                     email = user.Email!,
                     code = verificationCode,
@@ -38,9 +39,8 @@ namespace TechnoCurveInfrastructure.Repositories {
                     message = $"Hello {user.UserName}, Please click to verify your email!",
                     subject = "Email Verification"
                 };
-
+                //also this part !
                 await SendEmailHandler(send);
-
                 return null;
             }
 
@@ -90,7 +90,7 @@ namespace TechnoCurveInfrastructure.Repositories {
         }
         public async Task SendEmailHandler(SendEmailDTO send){
             var emailContent = EmailBody.SendEmail(send.email, send.code, send.component, send.message);//Handling HTML Email Format
-            var email = new EmailDTO("ahmednayelmohamedaldarabe78@gmail.com", send.email,send.subject, emailContent);
+            var email = new EmailDTO( send.email,send.subject, emailContent);
 
             await this._emailService.SendEmail(email);
         }

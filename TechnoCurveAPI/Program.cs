@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
-using Org.BouncyCastle.Utilities.Collections;
 using StackExchange.Redis;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -10,6 +9,8 @@ using TechnoCurveAPI.Mapping;
 using TechnoCurveCore.Entities;
 using TechnoCurveInfrastructure;
 using TechnoCurveInfrastructure.Data;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -27,6 +28,7 @@ builder.Services.AddCors(options => {
         .WithOrigins("http://localhost:5089", "https://localhost:7198", "http://localhost:4200")
         .AllowAnyHeader()
         .AllowAnyMethod();
+        //.AllowCredentials(); // that enable from incoming requests to be contain [ Credentials ] cookies or auth headers are based on cookies
     });
 });
 
