@@ -1,7 +1,7 @@
 ﻿namespace TechnoCurveCore.Sharing {
     public class EmailBody
     {
-        public static string SendEmail(string email, string token, string component, string message){
+        public static string SendEmail(string email, string token, string component, string message,string description){
             string encodeToken = Uri.EscapeDataString(token);
             return $@"
                      <html> 
@@ -13,7 +13,7 @@
                                               padding: 15px 30px;
                                               color: #fff;
                                               display: inline-block;
-                                              background: linear-gradient(45deg, #ff7e5f, #feb47b);
+                                              background: linear-gradient(45deg, #000, #000);
                                               cursor: pointer;
                                               text-decoration: none;
                                               box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
@@ -27,13 +27,13 @@
                                     </style>
                            </head>
                             <body>
-                                <h1>{message}</h1>
+                                <h3>{message}</h3>
                                 <hr>
                                 <br>
                                 <a 
                                     class=""button"" 
-                                    href=""http://localhost:4200/Account/{component}?email={email}&code={encodeToken}"">
-                                   {message}
+                                    href=""http://localhost:4200/{component}?email={email}&code={encodeToken}"">
+                                   {description}
                                 </a>
                             </body>
                         </html>";

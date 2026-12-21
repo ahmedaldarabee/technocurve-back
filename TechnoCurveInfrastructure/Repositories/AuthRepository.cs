@@ -37,7 +37,8 @@ namespace TechnoCurveInfrastructure.Repositories {
                     code = verificationCode,
                     component = "active",
                     message = $"Hello {user.UserName}, Please click to verify your email!",
-                    subject = "Email Verification"
+                    subject = "Email Verification",
+                    description = "verify email"
                 };
                 //also this part !
                 await SendEmailHandler(send);
@@ -56,13 +57,17 @@ namespace TechnoCurveInfrastructure.Repositories {
         }
         public async Task<bool> Register(RegisterDTO register){
 
-            var isUserExist = await this._userManager.FindByEmailAsync(register.Email);
+            var isEmailExist = await this._userManager.FindByEmailAsync(register.Email);
+            var isUserNameExist = await this._userManager.FindByEmailAsync(register.Email);
 
-            if (isUserExist != null) //that mean sending user is exist!
+            if (isEmailExist != null) //that mean sending email is exist!
+                return false;
+
+            if (isUserNameExist != null) //that mean sending username is exist!
                 return false;
 
             //why here that return null?
-            AppUser user = new(){
+            var user = new AppUser(){
                 Email = register.Email,
                 UserName = register.UserName,
                 DisplayName = register.DisplayName
@@ -70,8 +75,7 @@ namespace TechnoCurveInfrastructure.Repositories {
             //also here that return null?
             var createdUser = await this._userManager.CreateAsync(user, register.Password);
 
-            if (!createdUser.Succeeded){
-                
+            if (!createdUser.Succeeded){    
                 return false;
             }
 
@@ -81,15 +85,16 @@ namespace TechnoCurveInfrastructure.Repositories {
                 email = user.Email,
                 code = verificationCode,
                 component = "active",
-                message = $"Hello {user.UserName}, Please click to verify your email!",
-                subject = "Email Verification"
+                message = $"Hi {user.UserName}, Welcome in our technology gateway.",
+                subject = "Email Verification",
+                description = "verify email"
             };
             
             await SendEmailHandler(send);
             return true;
         }
         public async Task SendEmailHandler(SendEmailDTO send){
-            var emailContent = EmailBody.SendEmail(send.email, send.code, send.component, send.message);//Handling HTML Email Format
+            var emailContent = EmailBody.SendEmail(send.email, send.code, send.component, send.message, send.description);//Handling HTML Email Format
             var email = new EmailDTO( send.email,send.subject, emailContent);
 
             await this._emailService.SendEmail(email);
@@ -97,57 +102,62 @@ namespace TechnoCurveInfrastructure.Repositories {
         public async Task<bool> SendResetPasswordEmail(string email){
             var user = await this._userManager.FindByEmailAsync(email!);
 
-            if (user is null) 
+            if (user == null){
                 return false;
+            }
 
-            var verificationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);
+            var resetCode = await this._userManager.GeneratePasswordResetTokenAsync(user);
 
             var send = new SendEmailDTO(){
                 email = user.Email!,
-                code = verificationCode,
-                component = "active",
-                message = $"Hello {user.UserName}, click here to reset your password",
-                subject = "Reset Password"
+                code = resetCode,
+                component = "reset-password",
+                message = $"Hi {user.UserName}, click in the next button to reset your password",
+                subject = "Reset Password",
+                description = "Reset your password"
             };
 
             await SendEmailHandler(send);
             return true;
         }
-        public async Task<string> ResetPassword(ResetPasswordDto reset) {
+        public async Task<bool> ResetPassword(ResetPasswordDto reset) {
 
             var user = await this._userManager.FindByEmailAsync(reset.Email);
 
-            if (user is null) return null;
+            if (user is null) return false;
 
             var resetResult = await this._userManager.ResetPasswordAsync(user, reset.Token, reset.Password);
 
-            if (!resetResult.Succeeded){
-                return "Oops, something went wrong about reset your password, please try again latter!";
+            if (resetResult.Succeeded == false){
+                return false;
             }
 
-            return "password reset successfully!";
+            return true;
 
         }
         public async Task<bool> ActivateAccount(ActiveAccountDto account){
 
             var user = await this._userManager.FindByEmailAsync(account.Email!);
-            if (user is null)
+            
+            if (user is null || user.EmailConfirmed){
                 return false;
+            }
+            //that mean: if user that confirmed own email, stop and do not generate a new email! you can do login directly! [user]
+            //also it will check if sender token is valid or expired [account.Token!] 
+            var result = await _userManager.ConfirmEmailAsync(user, account.Token!);
 
-            //if email that be confirmed so it will be activated!
-            var active = await this._userManager.ConfirmEmailAsync(user,account.Email);
-
-            if (!active.Succeeded) 
-                return false;
-
-            var verificationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);
+            if (result.Succeeded)
+                return true;
+            
+            var activationCode = await this._userManager.GenerateEmailConfirmationTokenAsync(user);            
 
             var send = new SendEmailDTO(){
                 email = user.Email!,
-                code = verificationCode,
+                code = activationCode,
                 component = "active",
-                message = $"Hello {user.UserName}, click here to activate your account!",
-                subject = "Account Activation"
+                message = $"Hi {user.UserName}, please activate your account!",
+                subject = "Account Activation",
+                description = "active your account"
             };
             
             await SendEmailHandler(send);

@@ -63,7 +63,7 @@ namespace TechnoCurveAPI.Controllers {
                     SameSite = SameSiteMode.Strict
                 });
 
-                return Ok(new { token = Token });
+                return Ok(new { message = "logged in successfully" });
             }
             catch (Exception ex){
                 this._logger.LogError($"Logged In Operations Wrong {ex.Message}");
@@ -82,31 +82,58 @@ namespace TechnoCurveAPI.Controllers {
 
                 var isActivated = await this.Work.Auth.ActivateAccount(account);
 
-                if (!isActivated)
+                if (isActivated == false)
                     return BadRequest("Oops, something went wrong about account activation!");
 
-                return Ok("account activated done, check your email!");
-            }catch(Exception ex){
+                return Ok(new { message = "Account is activated" });
+            }
+            catch(Exception ex){
                 this._logger.LogError($"Activation Account Error: {ex.Message}");
                 throw new Exception(ex.Message);
             }
         }
 
-        [HttpPost("password-reset")]
-        public async Task<IActionResult> ResetPasswordEmail(string email) {
+        [HttpPost("forget-password")]
+        public async Task<IActionResult> ForgetPasswordEmail(ForgetPasswordDto forgetDto) {
             try{
 
-                if (string.IsNullOrWhiteSpace(email))
+                if (string.IsNullOrWhiteSpace(forgetDto.Email))
                     return BadRequest("please send corrected email");
 
-                var isEmailSent = await this.Work.Auth.SendResetPasswordEmail(email);
+                var isEmailSent = await this.Work.Auth.SendResetPasswordEmail(forgetDto.Email);
 
-                if (!isEmailSent)
-                    return BadRequest("Oops, something went wrong about reset password!");
+                if (isEmailSent == false)
+                    return BadRequest("Oops, sender user does not exist!");
 
-                return Ok("password reset done, check your email!");
+                return Ok(new {message= "password reset successfully, check your email!" });
             }
             catch (Exception ex) {
+                this._logger.LogError($"Reset Password Error: {ex.Message}");
+                throw new Exception(ex.Message);
+            }
+        }
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPasswordEmail(ResetPasswordDto resetDto)
+        {
+            try {
+                if (string.IsNullOrWhiteSpace(resetDto.Password))
+                    return BadRequest("please send corrected password");
+                
+                if (string.IsNullOrWhiteSpace(resetDto.Token))
+                    return BadRequest("please send corrected token");
+
+                if (string.IsNullOrWhiteSpace(resetDto.Email))
+                    return BadRequest("please send corrected email");
+
+                var isEmailSent = await this.Work.Auth.ResetPassword(resetDto);
+
+                if (isEmailSent == false)
+                    return BadRequest("Oops, sender user does not exist!");
+
+                return Ok(new {message= "password reset successfully, check your email!" });
+            }
+            catch (Exception ex)
+            {
                 this._logger.LogError($"Reset Password Error: {ex.Message}");
                 throw new Exception(ex.Message);
             }
