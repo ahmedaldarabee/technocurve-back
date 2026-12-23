@@ -298,6 +298,119 @@ namespace TechnoCurveInfrastructure.Date.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TechnoCurveCore.Entities.Order.DeliveryWay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DeliveryTime")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeliveryWays");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DeliveryTime = "take one weak",
+                            Description = "best store in the world.",
+                            Name = "Ahmed Al Darabee",
+                            Price = 122m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            DeliveryTime = "take one to two weak",
+                            Description = "best store in the world.",
+                            Name = "Ahmed Al Darabee",
+                            Price = 182m
+                        });
+                });
+
+            modelBuilder.Entity("TechnoCurveCore.Entities.Order.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("OrdersId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProductImage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrdersId");
+
+                    b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("TechnoCurveCore.Entities.Order.Orders", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("buyerEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("deliveryWayId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("orderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("subTotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("deliveryWayId");
+
+                    b.ToTable("Orders");
+                });
+
             modelBuilder.Entity("TechnoCurveCore.Entities.Photo", b =>
                 {
                     b.Property<int>("Id")
@@ -433,6 +546,68 @@ namespace TechnoCurveInfrastructure.Date.Migrations
                     b.Navigation("AppUser");
                 });
 
+            modelBuilder.Entity("TechnoCurveCore.Entities.Order.OrderItem", b =>
+                {
+                    b.HasOne("TechnoCurveCore.Entities.Order.Orders", null)
+                        .WithMany("orderItems")
+                        .HasForeignKey("OrdersId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("TechnoCurveCore.Entities.Order.Orders", b =>
+                {
+                    b.HasOne("TechnoCurveCore.Entities.Order.DeliveryWay", "deliveryWay")
+                        .WithMany()
+                        .HasForeignKey("deliveryWayId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("TechnoCurveCore.Entities.Order.ShippingAddress", "shippingAddress", b1 =>
+                        {
+                            b1.Property<int>("OrdersId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("FirstName")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<int>("Id")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("LastName")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("State")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Street")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("ZipCode")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("OrdersId");
+
+                            b1.ToTable("Orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrdersId");
+                        });
+
+                    b.Navigation("deliveryWay");
+
+                    b.Navigation("shippingAddress")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TechnoCurveCore.Entities.Photo", b =>
                 {
                     b.HasOne("TechnoCurveCore.Entities.Product", "Product")
@@ -464,6 +639,11 @@ namespace TechnoCurveInfrastructure.Date.Migrations
             modelBuilder.Entity("TechnoCurveCore.Entities.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("TechnoCurveCore.Entities.Order.Orders", b =>
+                {
+                    b.Navigation("orderItems");
                 });
 
             modelBuilder.Entity("TechnoCurveCore.Entities.Product", b =>

@@ -7,8 +7,9 @@
         public CustomerBasket(){
         }
 
-        //public CustomerBasket(string id){
-        //    this.Id = id;
-        //}
+        public CustomerBasket(string id)
+        {
+            this.Id = id;
+        }
     }
 }
