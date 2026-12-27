@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Win32;
+using System.Security.Claims;
 using TechnoCurveCore.DTOs;
+using TechnoCurveCore.Entities;
 using TechnoCurveCore.Interfaces;
 
 namespace TechnoCurveAPI.Controllers {
@@ -112,6 +114,7 @@ namespace TechnoCurveAPI.Controllers {
                 throw new Exception(ex.Message);
             }
         }
+        
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPasswordEmail(ResetPasswordDto resetDto)
         {
@@ -138,5 +141,51 @@ namespace TechnoCurveAPI.Controllers {
                 throw new Exception(ex.Message);
             }
         }
+
+        [HttpPut("update-address")]
+        public async Task<IActionResult> UpdateAddress(ShippingAddressDTO address)
+        {
+
+            if (!ModelState.IsValid){
+                return BadRequest("Oops, send add required address data");
+            }
+
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrWhiteSpace(email)){
+                return BadRequest("Oops, something wrong about user email info.");
+            }
+
+            var mappedAddress = this._mapper.Map<Address>(address);
+
+            var isUpdated = await this.Work.Auth.UpdateAddress(email, mappedAddress);
+
+            if(isUpdated == false){
+                return BadRequest("Oops, something wrong about update address info.");
+            }
+
+            return Ok(new {message="updated / created address successfully"});
+        }
+
+        [HttpGet("user-address")]
+        public async Task<IActionResult> GetUserAddressInfo(){
+
+            var userEmail = User.FindFirst(ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userEmail)){
+                return BadRequest("Oops, you must send corrected email.");
+            }
+
+            var address = await this.Work.Auth.GetUserAddress(userEmail);
+
+            if(address == null){
+                return NotFound("Oops, user not found!");
+            }
+
+            var mappedAddress = this._mapper.Map<ShippingAddressDTO>(address); // actually mapping operation
+
+            return Ok(mappedAddress);
+        }
+
     }
 }

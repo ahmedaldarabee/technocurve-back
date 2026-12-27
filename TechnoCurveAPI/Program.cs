@@ -27,8 +27,9 @@ builder.Services.AddCors(options => {
         policy
         .WithOrigins("http://localhost:5089", "https://localhost:7198", "http://localhost:4200")
         .AllowAnyHeader()
-        .AllowAnyMethod();
-        //.AllowCredentials(); // that enable from incoming requests to be contain [ Credentials ] cookies or auth headers are based on cookies
+        .AllowAnyMethod()
+        .AllowCredentials();
+        //AllowCredentials: that enable from incoming requests to be contain [ Credentials ] cookies or auth headers are based on cookies
     });
 });
 

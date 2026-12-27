@@ -1,4 +1,6 @@
 ﻿using TechnoCurveCore.DTOs;
+using TechnoCurveCore.Entities;
+
 namespace TechnoCurveCore.Interfaces {
     public interface IAuth {
         public Task<string> Login(LoginDto login);
@@ -7,5 +9,7 @@ namespace TechnoCurveCore.Interfaces {
         public Task<bool> SendResetPasswordEmail(string email);
         public Task<bool> ResetPassword(ResetPasswordDto reset);
         public Task<bool> ActivateAccount(ActiveAccountDto account);
+        public Task<bool> UpdateAddress(string email,Address address);
+        public Task<Address> GetUserAddress(string email);
     }
 }

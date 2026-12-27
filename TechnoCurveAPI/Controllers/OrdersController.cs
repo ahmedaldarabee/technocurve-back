@@ -28,16 +28,16 @@ namespace TechnoCurveAPI.Controllers {
                 return BadRequest("Oops, something wrong about your email");
             }
 
-            var createOrder = await this._orderService.CreateOrderAsync(order, userEmail);
+            var createdOrder = await this._orderService.CreateOrderAsync(order, userEmail);
 
-            if(createOrder is null){
+            if(createdOrder is null){
                 return BadRequest("Oops, something wrong about create order");
             }
 
-            return Ok(new {message = "order created successfully"});
+            return Ok(createdOrder);
         }
 
-        [HttpGet("get-order")]
+        [HttpGet("get-orders")]
         public async Task<IActionResult> GetOrderForUser(string email){
             var userEmail = User.FindFirst(ClaimTypes.Email)?.Value;
 
@@ -53,7 +53,6 @@ namespace TechnoCurveAPI.Controllers {
 
             return Ok(orderDetails);
         }
-
 
         [HttpGet("getOrderById/{id}")]
         public async Task<IActionResult> GetOrderForUser(int id){
@@ -72,7 +71,7 @@ namespace TechnoCurveAPI.Controllers {
             return Ok(orderDetails );
         }
 
-        [HttpGet("getDelivery")]
+        [HttpGet("get-delivery")]
         public async Task<IActionResult> GetDelivery(){
             var delivery = await this._orderService.GetDeliveryInfoAsync();
 

@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TechnoCurveCore.DTOs;
 using TechnoCurveCore.Entities;
 using TechnoCurveCore.Interfaces;
 using TechnoCurveCore.Services;
 using TechnoCurveCore.Sharing;
+using TechnoCurveInfrastructure.Data;
 
 namespace TechnoCurveInfrastructure.Repositories {
     public class AuthRepository: IAuth {
@@ -12,13 +14,19 @@ namespace TechnoCurveInfrastructure.Repositories {
         private readonly SignInManager<AppUser> _signInManager;
         private readonly IEmailService _emailService;
         private readonly IGenerateToken _token;
+        private readonly AppDbContext _context; 
 
-        public AuthRepository(UserManager<AppUser> userManager,IEmailService emailService,SignInManager<AppUser> signInManager,IGenerateToken token){
+        public AuthRepository(
+            UserManager<AppUser> userManager,
+            IEmailService emailService,
+            SignInManager<AppUser> signInManager,
+            IGenerateToken token, AppDbContext context){
 
             this._userManager = userManager;
             this._signInManager = signInManager;
             this._emailService = emailService;
             this._token = token;
+            this._context = context;
         }
 
         public async Task<string> Login(LoginDto login){
@@ -162,6 +170,50 @@ namespace TechnoCurveInfrastructure.Repositories {
             
             await SendEmailHandler(send);
             return true;
+        }
+
+        public async Task<bool> UpdateAddress(string email, Address address){
+
+            var user = await this._userManager.FindByEmailAsync(email);
+
+            if (user is null) 
+                return false;
+
+            var userAddressInfo =
+            await this._context.Addresses.AsNoTracking().FirstOrDefaultAsync(info => info.AppUserId == user.Id);
+
+            if(userAddressInfo is null){
+                // if info does not exist, we want to create new address info to this user.
+                address.AppUserId = user.Id;
+                await this._context.Addresses.AddAsync(address);
+            }
+            else{
+                //we want to update address info for this user.
+                // Entry() accesses the entity's tracking state in EF Core.
+                // Setting it to Detached stops tracking to avoid conflicts when two instances share the same key.
+                this._context.Entry(userAddressInfo).State = EntityState.Detached;
+                address.Id = userAddressInfo.Id;
+                address.AppUserId = userAddressInfo.AppUserId;
+                this._context.Addresses.Update(address);
+            }
+            await this._context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<Address> GetUserAddress(string email){
+            var user = await this._userManager.FindByEmailAsync(email);
+
+            if(user == null){
+                return null;
+            }
+
+            var address = await this._context.Addresses.FirstOrDefaultAsync(info => info.AppUserId == user.Id);
+
+            if(address == null){
+                return null;
+            }
+
+            return address;
         }
     }
 }

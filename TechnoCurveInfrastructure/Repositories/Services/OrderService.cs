@@ -68,20 +68,27 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
             return delivery;
         }
 
-        public async Task<Orders> GetOrderByIdAsync(int Id, string userEmail){
+        public async Task<ReturnOrderDTO> GetOrderByIdAsync(int Id, string userEmail){
             var order = await this._context.Orders
             .Where(order => order.Id == Id && order.buyerEmail == userEmail)
             .Include(item => item.orderItems)
             .Include(delivery => delivery.deliveryWay)
             .FirstOrDefaultAsync();
 
-            if (order is null) return null;
+            if (order is null) 
+                return null;
 
-            return order;
+            var mappedOrder = this._mapper.Map<ReturnOrderDTO>(order);
+
+            if (mappedOrder is null)
+                return null;
+
+            return mappedOrder;
         }
 
         //For Users
-        public async Task<IReadOnlyList<Orders>> GetOrdersAsync(string userEmail){
+        public async Task<IReadOnlyList<ReturnOrderDTO>> GetOrdersAsync(string userEmail){
+
             var order = await this._context.Orders
             .Where(order => order.buyerEmail == userEmail)
             .Include(item => item.orderItems)
@@ -91,7 +98,12 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
             if (order is null)
                 return null;
 
-            return order;
+            var mappedOrder = this._mapper.Map<IReadOnlyList<ReturnOrderDTO>>(order);
+
+            if (mappedOrder is null)
+                return null;
+
+            return mappedOrder;
         }
     }
 }
