@@ -12,15 +12,17 @@
         public DeliveryWay deliveryWay { get; set; }
         public IReadOnlyList<OrderItem> orderItems { get; set; }
         public Status status { get; set; } = Status.Pending;
+        public string PaymentIntentId { get; set; }
 
         public Orders(){}
 
-        public Orders(string buyerEmail, decimal subTotal,ShippingAddress shippingAddress, DeliveryWay deliveryWay, IReadOnlyList<OrderItem> orderItems){
+        public Orders(string buyerEmail, decimal subTotal,ShippingAddress shippingAddress, DeliveryWay deliveryWay, IReadOnlyList<OrderItem> orderItems,string paymentIntentId){
             this.buyerEmail = buyerEmail;
             this.subTotal = subTotal;
             this.shippingAddress = shippingAddress;
             this.deliveryWay = deliveryWay;
             this.orderItems = orderItems;
+            this.PaymentIntentId = paymentIntentId;
         }
 
         public decimal GetTotalOrderPrice(){

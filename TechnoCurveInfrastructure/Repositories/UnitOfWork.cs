@@ -20,6 +20,7 @@ namespace TechnoCurveInfrastructure.Repositories {
         private readonly IGenerateToken _token;
 
 
+
         //Entities part:
         public ICategoryRepository CategoryRepository { get; }
 

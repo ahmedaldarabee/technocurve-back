@@ -60,7 +60,7 @@ namespace TechnoCurveAPI.Controllers {
                     Secure = true,
                     HttpOnly = true,
                     Domain = "localhost",
-                    Expires = DateTime.UtcNow.AddMinutes(10),
+                    Expires = DateTime.UtcNow.AddDays(2),
                     IsEssential = true,
                     SameSite = SameSiteMode.Strict
                 });

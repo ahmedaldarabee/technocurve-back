@@ -387,6 +387,10 @@ namespace TechnoCurveInfrastructure.Date.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("PaymentIntentId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("buyerEmail")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

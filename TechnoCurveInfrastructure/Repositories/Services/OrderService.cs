@@ -12,12 +12,16 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
         private readonly AppDbContext _context;
         private readonly IUnitOfWork _unitOFWork;
         private readonly IMapper _mapper;
+        private readonly IPayment _payment;
+
         public OrderService(){}
 
-        public OrderService(AppDbContext context, IUnitOfWork unitOFWork, IMapper mapper){
+        public OrderService(AppDbContext context, IUnitOfWork unitOFWork, IMapper mapper, IPayment payment)
+        {
             _context = context;
             _unitOFWork = unitOFWork;
             _mapper = mapper;
+            _payment = payment;
         }
 
         public async Task<Orders> CreateOrderAsync(OrderDTO order, string userEmail){
@@ -47,14 +51,30 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
 
             var subTotal = products.Sum(product => product.Price * product.Quantity);
 
+            //here, we want to handle if user have last order and does not do paid
+            var existOrder = await this._context.Orders
+                .Where(info => info.PaymentIntentId == basket.PaymentIntentId)
+                .FirstOrDefaultAsync();
+                        
+            //[ Summary: A paid order is retained, while an incomplete order is replaced with a new order with new paid. ]
+            if (existOrder != null){
+
+                if (existOrder.status == Status.PaymentReceived){
+                    return existOrder;
+                }
+
+                this._context.Orders.Remove(existOrder);//here, we will remove last order that be unpaid
+                await this._payment.CreatePaymentAsync(basket.Id,delivery.Id); 
+            }
+
             var createdOrder =
-            new Orders(userEmail, subTotal, shipping, delivery, products);
+            new Orders(userEmail, subTotal, shipping, delivery, products, basket.PaymentIntentId);
 
             await this._context.Orders.AddAsync(createdOrder);
             await this._context.SaveChangesAsync();
 
             //after we create order and all operations that be success , we will remove basket items from database.
-            await this._unitOFWork.CustomerBasket.DeleteCustomerBasket(order.basketId);
+            //await this._unitOFWork.CustomerBasket.DeleteCustomerBasket(order.basketId);
             return createdOrder;
         }
 

@@ -171,7 +171,6 @@ namespace TechnoCurveInfrastructure.Repositories {
             await SendEmailHandler(send);
             return true;
         }
-
         public async Task<bool> UpdateAddress(string email, Address address){
 
             var user = await this._userManager.FindByEmailAsync(email);
@@ -199,7 +198,6 @@ namespace TechnoCurveInfrastructure.Repositories {
             await this._context.SaveChangesAsync();
             return true;
         }
-
         public async Task<Address> GetUserAddress(string email){
             var user = await this._userManager.FindByEmailAsync(email);
 

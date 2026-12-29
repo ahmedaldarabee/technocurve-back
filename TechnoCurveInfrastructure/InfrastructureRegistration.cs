@@ -20,6 +20,8 @@ namespace TechnoCurveInfrastructure {
             services.AddScoped<IImageManagementService,ImageManagementService>();
             services.AddScoped<IGenerateToken, GenerateToken>();
             services.AddScoped<IOrderService, OrderService>();
+            services.AddScoped<IPayment, Payment>();
+
 
             services.AddDbContext<AppDbContext>(options => {
                 options.UseSqlServer(configuration.GetConnectionString("connection"));

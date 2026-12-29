@@ -41,7 +41,7 @@ namespace TechnoCurveInfrastructure.Repositories.Services {
                 var token = new JwtSecurityToken(
                     issuer: IssuerConfigKey,
                     audience: AudienceConfig,
-                    expires: DateTime.UtcNow.AddMinutes(10),
+                    expires: DateTime.UtcNow.AddDays(2),
                     claims: claimsPayload,
                     signingCredentials: JWTHeader
                  );

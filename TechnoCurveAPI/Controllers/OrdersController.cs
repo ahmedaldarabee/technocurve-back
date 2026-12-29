@@ -38,14 +38,14 @@ namespace TechnoCurveAPI.Controllers {
         }
 
         [HttpGet("get-orders")]
-        public async Task<IActionResult> GetOrderForUser(string email){
+        public async Task<IActionResult> GetOrderForUser(){
             var userEmail = User.FindFirst(ClaimTypes.Email)?.Value;
 
-            if (string.IsNullOrWhiteSpace(userEmail) || string.IsNullOrWhiteSpace(email)){
+            if (string.IsNullOrWhiteSpace(userEmail) || string.IsNullOrWhiteSpace(userEmail)){
                 return BadRequest("Oops, something wrong about your email");
             }
 
-            var orderDetails = await this._orderService.GetOrdersAsync( email);
+            var orderDetails = await this._orderService.GetOrdersAsync(userEmail);
 
             if (orderDetails is null){
                 return BadRequest("Oops, something wrong about getting orders");
