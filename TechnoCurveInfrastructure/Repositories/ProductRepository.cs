@@ -125,7 +125,7 @@ namespace TechnoCurveInfrastructure.Repositories {
 
         public async Task<ReturnProductDTO> GetAll(ProductQuery productParams){
             try{
-                //here, projection way that be better than include ?
+                //here, projection way that be better than include
                 var query = this._context.products
                 .Include(model => model.Category)
                 .Include(model => model.Photos)

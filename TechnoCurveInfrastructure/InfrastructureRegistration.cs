@@ -21,7 +21,8 @@ namespace TechnoCurveInfrastructure {
             services.AddScoped<IGenerateToken, GenerateToken>();
             services.AddScoped<IOrderService, OrderService>();
             services.AddScoped<IPayment, Payment>();
-
+            services.AddScoped<IStoreService, StoreService>();
+            services.AddScoped<IAIHandler, AIHandler>();
 
             services.AddDbContext<AppDbContext>(options => {
                 options.UseSqlServer(configuration.GetConnectionString("connection"));

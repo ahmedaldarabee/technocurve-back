@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using TechnoCurveCore.Entities;
+using TechnoCurveCore.Entities.AI;
 using TechnoCurveCore.Entities.Order;
 
 namespace TechnoCurveInfrastructure.Data {
@@ -15,7 +16,7 @@ namespace TechnoCurveInfrastructure.Data {
         public virtual DbSet<Orders> Orders { get; set; }
         public virtual DbSet<OrderItem> OrderItems { get; set; }
         public virtual DbSet<DeliveryWay> DeliveryWays { get; set; }
-
+        public virtual DbSet<StoreFAQ> StoreFAQs { get; set; }
 
         //add data constrains [ validation side ] - fluent api
         //automatic add configurations that we added [ define relations between table in one place ] from IEntityTypeConfiguration
